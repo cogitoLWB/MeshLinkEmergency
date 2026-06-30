@@ -108,6 +108,10 @@ dependencies {
     // DataStore（轻量配置/省电模式偏好）
     implementation("androidx.datastore:datastore-preferences:1.1.1")
 
+    // NanoHTTPD（局域网 Web UI 服务器，文档新增：网页端访问）
+    implementation("org.nanohttpd:nanohttpd:2.3.1")
+    implementation("org.nanohttpd:nanohttpd-websocket:2.3.1")
+
     // 测试
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0")

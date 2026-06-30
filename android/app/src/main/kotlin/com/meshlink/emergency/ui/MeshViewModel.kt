@@ -22,6 +22,9 @@ import com.meshlink.emergency.core.protocol.Priority
 import com.meshlink.emergency.core.protocol.SosType
 import com.meshlink.emergency.engine.MeshEngine
 import com.meshlink.emergency.service.MeshForegroundService
+import com.meshlink.emergency.transport.web.WebPortalService
+import com.meshlink.emergency.core.identity.ActivityManager
+import com.meshlink.emergency.core.protocol.ActivityTemplate
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -56,6 +59,31 @@ class MeshViewModel(private val app: MeshLinkApp) : ViewModel() {
     }
 
     fun setRelayEnabled(enabled: Boolean) = engine.setRelayEnabled(enabled)
+
+    /* ---------- Web 门户（局域网 Web UI 接入） ---------- */
+    private val _webPortalRunning = MutableStateFlow(false)
+    val webPortalRunning: StateFlow<Boolean> = _webPortalRunning.asStateFlow()
+
+    fun startWebPortal(context: Context) {
+        WebPortalService.start(context)
+        _webPortalRunning.value = true
+    }
+
+    fun stopWebPortal(context: Context) {
+        WebPortalService.stop(context)
+        _webPortalRunning.value = false
+    }
+
+    /* ---------- 学生会活动模式（一键创建活动结构） ---------- */
+    fun createActivity(template: ActivityTemplate, myName: String) {
+        val mgr = ActivityManager(app.database.groupDao())
+        mgr.createActivity(
+            template = template,
+            myPublicKey = engine.publicKeyB64,
+            myDisplayName = myName,
+        )
+        _lastResult.value = "已创建活动：${template.displayName}"
+    }
 
     /* ---------- 文档 3.2 / 9.1：报平安 ---------- */
     fun sendSafe(content: String = "我安全", location: LocationPayload? = null) {

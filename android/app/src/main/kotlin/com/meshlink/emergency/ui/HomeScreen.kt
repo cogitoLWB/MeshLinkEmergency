@@ -84,6 +84,17 @@ fun HomeScreen(vm: MeshViewModel, nav: NavController) {
             Text(stringResource(R.string.action_family_group))
         }
 
+        val webRunning by vm.webPortalRunning.collectAsState()
+        OutlinedButton(
+            onClick = { if (webRunning) vm.stopWebPortal(context) else vm.startWebPortal(context) },
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(if (webRunning) stringResource(R.string.web_portal_stop) else stringResource(R.string.web_portal_start))
+        }
+        if (webRunning) {
+            Text(stringResource(R.string.web_portal_hint), style = MaterialTheme.typography.bodySmall)
+        }
+
         HorizontalDivider()
         Text(stringResource(R.string.disclaimer), style = MaterialTheme.typography.bodySmall)
 
