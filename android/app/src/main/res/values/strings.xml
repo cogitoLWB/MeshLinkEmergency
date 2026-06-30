@@ -1,0 +1,56 @@
+<resources>
+    <string name="app_name">MeshLink 应急</string>
+    <string name="app_subtitle">离线网状通信</string>
+
+    <!-- 首页 -->
+    <string name="status_offline_on">离线通信已开启</string>
+    <string name="nearby_devices">附近设备</string>
+    <string name="connected_devices">已连接设备</string>
+    <string name="can_relay">可中继</string>
+    <string name="battery">电量</string>
+    <string name="power_mode">省电模式</string>
+
+    <!-- 主操作 -->
+    <string name="action_i_am_safe">我安全</string>
+    <string name="action_need_help">我需要帮助</string>
+    <string name="action_send_message">发送消息</string>
+    <string name="action_hold_to_talk">按住说话</string>
+    <string name="action_nearby_people">附近的人</string>
+    <string name="action_family_group">家庭组</string>
+    <string name="action_nfc_join">NFC 加入群组</string>
+    <string name="action_power_saving">省电模式</string>
+
+    <!-- SOS -->
+    <string name="sos_title">我需要帮助</string>
+    <string name="sos_type_injured">受伤</string>
+    <string name="sos_type_trapped">被困</string>
+    <string name="sos_type_water">缺水</string>
+    <string name="sos_type_medicine">缺药</string>
+    <string name="sos_type_food">需要食物</string>
+    <string name="sos_type_family">需要联系家人</string>
+    <string name="sos_type_other">其他</string>
+    <string name="sos_send_text">发送文字求助</string>
+    <string name="sos_hold_voice">按住录制语音求助</string>
+    <string name="sos_attach_location">是否附带当前位置？</string>
+    <string name="sos_loc_precise">附带精确位置</string>
+    <string name="sos_loc_approximate">附带模糊位置</string>
+    <string name="sos_loc_none">不附带位置</string>
+    <string name="sos_relay_notice">这条求助会通过附近设备转发。</string>
+
+    <!-- NFC -->
+    <string name="nfc_invite_title">NFC 入群</string>
+    <string name="nfc_invite_hint">把两台手机靠近，即可离线加入这个应急组。\n如果 NFC 不可用，也可以使用二维码加入。</string>
+    <string name="nfc_invite_create">用 NFC 邀请</string>
+    <string name="nfc_qr_fallback">二维码兜底</string>
+
+    <!-- 通用 -->
+    <string name="cancel">取消</string>
+    <string name="confirm">确认</string>
+    <string name="send">发送</string>
+    <string name="join">加入</string>
+    <string name="disclaimer">本工具用于无网络环境下的近距离辅助通信，不能保证所有场景下必然送达，不能替代官方救援渠道。</string>
+
+    <!-- 前台服务 -->
+    <string name="fg_service_channel">Mesh 通信服务</string>
+    <string name="fg_service_running">MeshLink 正在运行，保持附近设备中继</string>
+</resources>

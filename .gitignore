@@ -1,0 +1,40 @@
+# Built application files
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# Build output
+android/app/build/
+android/build/
+
+# Gradle
+android/.gradle/
+android/gradle/wrapper/gradle-wrapper.jar
+
+# Local configuration (contains SDK path)
+android/local.properties
+
+# IDE
+.idea/
+*.iml
+*.iws
+*.ipr
+.DS_Store
+
+# Kotlin
+*.kotlin_module
+
+# Log files
+*.log
+
+# Keystore (sensitive)
+*.jks
+*.keystore
+
+# Node (TypeScript core is in workspace root)
+node_modules/
+dist/
+
+# OS
+Thumbs.db
