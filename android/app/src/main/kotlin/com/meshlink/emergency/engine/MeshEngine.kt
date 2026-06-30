@@ -80,6 +80,11 @@ class MeshEngine(
     private val connectedPeers = mutableSetOf<String>()
     private val peers = mutableMapOf<String, PeerInfo>()
 
+    /** 待重发的 critical 消息（连接断开时入队，重连后自动 flush） */
+    private val pendingCritical = mutableListOf<MessageEnvelope>()
+    /** peer 最近活跃时间（用于断线检测） */
+    private val peerLastSeen = mutableMapOf<String, Long>()
+
     private val messageHandlers = mutableSetOf<(MessageEnvelope) -> Unit>()
     private val peerFoundHandlers = mutableSetOf<(PeerInfo) -> Unit>()
     private val peerLostHandlers = mutableSetOf<(String) -> Unit>()
@@ -181,6 +186,10 @@ class MeshEngine(
         db.messageDao().insert(env.toEntity("sent"))
         val targets = selectRelayTargets(connectedPeers.toList(), excludePeer)
         if (targets.isEmpty()) {
+            // SOS/critical 无可用 peer 时入队，等重连后自动重发
+            if (env.prio == Priority.critical) {
+                pendingCritical.add(env)
+            }
             pushStatus()
             return SendMessageResult(env.messageId, SendStatus.queued, emptyList())
         }
@@ -202,6 +211,7 @@ class MeshEngine(
 
     @Synchronized
     private fun handleRawIncoming(fromPeerId: String, raw: String) {
+        markPeerSeen(fromPeerId)
         val env = runCatching { com.meshlink.emergency.core.protocol.deserializeEnvelope(raw) }.getOrNull() ?: return
         if (env.version != "1.0") return
 
@@ -240,10 +250,14 @@ class MeshEngine(
 
     private fun handlePeerDiscovered(peer: PeerInfo) {
         peers[peer.peerId] = peer
+        peerLastSeen[peer.peerId] = System.currentTimeMillis()
         db.peerDao().upsert(peer.toEntity())
+        val wasEmpty = connectedPeers.isEmpty()
         connectedPeers.add(peer.peerId)
         _peers.value = peers.values.toList()
         peerFoundHandlers.forEach { runCatching { it(peer) } }
+        // 新连接建立后，重发待发的 critical 消息
+        if (wasEmpty) flushPendingCritical()
         pushStatus()
     }
 
@@ -296,7 +310,38 @@ class MeshEngine(
 
     fun onMessage(cb: (MessageEnvelope) -> Unit) { messageHandlers.add(cb) }
     fun onPeerFound(cb: (PeerInfo) -> Unit) { peerFoundHandlers.add(cb) }
-    fun onPeerLost(cb: (String) -> Unit) { peerLostHandlers.add(cb) }
+    fun onPeerLost(cb: (peerId: String) -> Unit) { peerLostHandlers.add(cb) }
+
+    /* ---------- SOS 自动重发 ---------- */
+
+    /** 重发所有待发的 critical 消息（连接恢复后调用） */
+    @Synchronized
+    fun flushPendingCritical() {
+        if (pendingCritical.isEmpty()) return
+        val toSend = pendingCritical.toList()
+        pendingCritical.clear()
+        for (env in toSend) {
+            dispatchEnvelope(env, null)
+        }
+    }
+
+    /* ---------- 心跳检测 ---------- */
+
+    /** 更新 peer 活跃时间（收到该 peer 任何消息时调用） */
+    fun markPeerSeen(peerId: String) {
+        peerLastSeen[peerId] = System.currentTimeMillis()
+    }
+
+    /** 检查并清理超时未活跃的 peer（默认 90s 无活动视为断线） */
+    @Synchronized
+    fun checkPeerTimeout(timeoutMs: Long = 90_000L) {
+        val now = System.currentTimeMillis()
+        val expired = peerLastSeen.filter { now - it.value > timeoutMs }.keys
+        for (id in expired) {
+            handlePeerLost(id)
+            peerLastSeen.remove(id)
+        }
+    }
 
     @Synchronized
     fun close() {

@@ -75,6 +75,12 @@
             android:exported="false"
             android:foregroundServiceType="connectedDevice|dataSync" />
 
+        <!-- Web 门户前台服务（开热点 + DNS 改写 + Web UI，供局域网设备访问） -->
+        <service
+            android:name=".transport.web.WebPortalService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+
         <!-- FileProvider 用于语音文件 / 离线地图分享 -->
         <provider
             android:name="androidx.core.content.FileProvider"

@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>MeshLink Emergency</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <!-- 顶栏 -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">⚡</span>
+      <span>MeshLink</span>
+    </div>
+    <div id="status" class="status">连接中…</div>
+  </header>
+
+  <!-- Tab 切换 -->
+  <nav class="tabs">
+    <button class="tab active" data-tab="messages">消息</button>
+    <button class="tab" data-tab="peers">设备</button>
+    <button class="tab" data-tab="groups">群组</button>
+  </nav>
+
+  <!-- 消息页 -->
+  <section id="tab-messages" class="panel active">
+    <div class="channel-bar">
+      <select id="channelSel" class="channel-select">
+        <option value="broadcast">📢 全体广播</option>
+      </select>
+    </div>
+    <div id="msgList" class="msg-list"></div>
+    <div class="action-row">
+      <button id="sosBtn" class="btn-sos">SOS 求救</button>
+      <button id="safeBtn" class="btn-safe">我安全</button>
+    </div>
+    <div class="input-row">
+      <input id="msgInput" type="text" placeholder="输入消息…" autocomplete="off">
+      <button id="sendBtn" class="btn-send">发送</button>
+    </div>
+  </section>
+
+  <!-- 设备页 -->
+  <section id="tab-peers" class="panel">
+    <div id="peerList" class="peer-list">
+      <div class="empty">暂未发现附近设备</div>
+    </div>
+  </section>
+
+  <!-- 群组页 -->
+  <section id="tab-groups" class="panel">
+    <div class="group-section">
+      <h3>一键创建活动</h3>
+      <div id="templateList" class="template-list">
+        <button class="tpl-btn" data-tpl="SPORTS_MEET">校运会</button>
+        <button class="tpl-btn" data-tpl="CULTURE_FESTIVAL">文化节</button>
+        <button class="tpl-btn" data-tpl="NEW_STUDENT">迎新活动</button>
+        <button class="tpl-btn" data-tpl="EXAM">大型考试</button>
+      </div>
+    </div>
+    <div class="group-section">
+      <h3>我的群组</h3>
+      <div id="groupList" class="group-list">
+        <div class="empty">尚未加入任何群组</div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- SOS 选择弹窗 -->
+<div id="sosModal" class="modal hidden">
+  <div class="modal-content">
+    <h3>选择求救类型</h3>
+    <div class="sos-grid">
+      <button class="sos-type" data-type="injured">受伤</button>
+      <button class="sos-type" data-type="trapped">被困</button>
+      <button class="sos-type" data-type="water">缺水</button>
+      <button class="sos-type" data-type="medicine">需药</button>
+      <button class="sos-type" data-type="food">缺粮</button>
+      <button class="sos-type" data-type="rescue">需救援</button>
+      <button class="sos-type" data-type="family_lost">家人失联</button>
+      <button class="sos-type" data-type="other">其他</button>
+    </div>
+    <input id="sosContent" type="text" placeholder="补充说明（可选）" autocomplete="off">
+    <div class="modal-actions">
+      <button id="sosCancel" class="btn-cancel">取消</button>
+      <button id="sosConfirm" class="btn-confirm-sos">发送 SOS</button>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

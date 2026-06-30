@@ -6,6 +6,8 @@ import android.app.NotificationManager
 import android.os.Build
 import com.meshlink.emergency.core.storage.MeshDatabase
 import com.meshlink.emergency.engine.MeshEngine
+import com.meshlink.emergency.transport.BleMeshTransport
+import com.meshlink.emergency.transport.MultiTransport
 import com.meshlink.emergency.transport.NearbyConnectionsTransport
 
 /**
@@ -19,7 +21,11 @@ class MeshLinkApp : Application() {
     val engine: MeshEngine by lazy {
         MeshEngine(
             context = this,
-            transport = NearbyConnectionsTransport(this),
+            // 双链路：Nearby Connections（Wi-Fi Direct 高速）+ BLE 多连接（冗余保底）
+            transport = MultiTransport(
+                primary = NearbyConnectionsTransport(this),
+                fallback = BleMeshTransport(this),
+            ),
             db = database,
             batteryLevel = 100,
         )
